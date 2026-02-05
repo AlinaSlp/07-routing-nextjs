@@ -6,16 +6,20 @@ import { useDebounce } from 'use-debounce';
 
 import css from './NotesPage.module.css';
 import { fetchNotes } from '@/lib/api';
-import NoteList from '../../components/NoteList/NoteList';
-import Pagination from '../../components/Pagination/Pagination';
-import SearchBox from '../../components/SearchBox/SearchBox';
-import Modal from '../../components/Modal/Modal';
-import NoteForm from '../../components/NoteForm/NoteForm';
-import Loader from '../../components/Loader/Loader';
+import NoteList from '../../../../components/NoteList/NoteList';
+import Pagination from '../../../../components/Pagination/Pagination';
+import SearchBox from '../../../../components/SearchBox/SearchBox';
+import Modal from '../../../../components/Modal/Modal';
+import NoteForm from '../../../../components/NoteForm/NoteForm';
+import Loader from '../../../../components/Loader/Loader';
 
 const PER_PAGE = 12;
 
-function App() {
+type NotesClientProps = {
+  tag?: string;
+};
+
+export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,8 +27,9 @@ function App() {
   const [debouncedSearch] = useDebounce(search, 500);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['notes', page, debouncedSearch],
-    queryFn: () => fetchNotes(page, PER_PAGE, debouncedSearch || undefined),
+    queryKey: ['notes', page, debouncedSearch, tag],
+    queryFn: () =>
+      fetchNotes(page, PER_PAGE, debouncedSearch || undefined, tag),
     placeholderData: keepPreviousData,
   });
 
@@ -68,5 +73,3 @@ function App() {
     </div>
   );
 }
-
-export default App;
