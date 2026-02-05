@@ -15,21 +15,22 @@ import Loader from '../../../../components/Loader/Loader';
 
 const PER_PAGE = 12;
 
-type NotesClientProps = {
-  tag?: string;
-};
-
-export default function NotesClient({ tag }: NotesClientProps) {
+export default function NotesClient({ tag }: { tag?: string }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [debouncedSearch] = useDebounce(search, 500);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ['notes', page, debouncedSearch, tag],
     queryFn: () =>
-      fetchNotes(page, PER_PAGE, debouncedSearch || undefined, tag),
+      fetchNotes({
+        page,
+        perPage: PER_PAGE,
+        search: debouncedSearch || undefined,
+        tag,
+      }),
     placeholderData: keepPreviousData,
   });
 
@@ -56,7 +57,8 @@ export default function NotesClient({ tag }: NotesClientProps) {
         </button>
       </header>
 
-      {isLoading && <Loader />}
+      {isLoading && !data && <Loader />}
+
       {isError && <p>Error loading notes</p>}
 
       {data && data.notes.length === 0 && !isLoading && (
@@ -64,6 +66,8 @@ export default function NotesClient({ tag }: NotesClientProps) {
       )}
 
       {data && data.notes.length > 0 && <NoteList notes={data.notes} />}
+
+      {!isLoading && isFetching && <p>Loading, please wait...</p>}
 
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>

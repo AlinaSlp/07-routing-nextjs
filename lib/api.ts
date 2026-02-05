@@ -21,12 +21,19 @@ export interface CreateNotePayload {
   tag: string;
 }
 
-export async function fetchNotes(
-  page: number,
-  perPage: number,
-  search?: string,
-  tag?: string
-): Promise<FetchNotesResponse> {
+type FetchNotesParams = {
+  page: number;
+  perPage: number;
+  search?: string;
+  tag?: string;
+};
+
+export async function fetchNotes({
+  page,
+  perPage,
+  search,
+  tag,
+}: FetchNotesParams): Promise<FetchNotesResponse> {
   const { data } = await api.get<FetchNotesResponse>('/notes', {
     params: {
       page,
